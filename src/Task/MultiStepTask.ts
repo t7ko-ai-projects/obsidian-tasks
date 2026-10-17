@@ -1,4 +1,5 @@
 import { TaskRegularExpressions } from './TaskRegularExpressions';
+import { withoutTrailingHorizon } from './Horizon';
 
 /**
  * Fork feature: multi-step tasks. Spec: fork-features/multi-step-tasks.md
@@ -69,21 +70,22 @@ function findSteps(description: string): Step[] {
 }
 
 /**
- * The step in one segment between separators, or null if it holds nothing but whitespace and tags.
+ * The step in one segment between separators, or null if it holds nothing but whitespace, tags and a horizon.
  *
  * Trailing tags stay outside the strikethrough: the tag pattern allows `~`, so `~~bake #home~~`
- * would turn the tag into `#home~~`.
+ * would turn the tag into `#home~~`. So does a horizon at the end (t7 fork feature: horizon):
+ * `~~submit 🔭 today~~` would make it invalid.
  */
 function findStepText(description: string, segmentStart: number, segmentEnd: number): Step | null {
     let text = description.slice(segmentStart, segmentEnd);
     const leadingWhitespace = text.length - text.trimStart().length;
     text = text.trimStart();
 
-    let withoutTag = text;
+    let rest = text;
     do {
-        text = withoutTag;
-        withoutTag = text.replace(TaskRegularExpressions.hashTagsFromEnd, '');
-    } while (withoutTag !== text);
+        text = rest;
+        rest = withoutTrailingHorizon(text.replace(TaskRegularExpressions.hashTagsFromEnd, '').trimEnd());
+    } while (rest !== text);
     text = text.trimEnd();
 
     if (text === '') {
@@ -161,7 +163,8 @@ export interface StepsMarkerInsertion {
 
 /**
  * How the edit modal's steps button inserts {@link MULTI_STEP_MARKER} into a description: in place of the
- * selection, as typing would, and kept apart from the text on both sides by a space.
+ * selection, as typing would, and kept apart from the text on both sides by a space. With the cursor at the
+ * end, it goes before a horizon ending the description.
  *
  * @param description - the description being edited
  * @param selectionStart - the start of the description field's selection, or its cursor
@@ -172,8 +175,20 @@ export function stepsMarkerInsertion(
     selectionStart: number,
     selectionEnd: number,
 ): StepsMarkerInsertion {
-    const from = selectionStart;
-    const to = selectionEnd;
+    let from = selectionStart;
+    let to = selectionEnd;
+
+    // t7 fork feature: horizon. With the cursor at the end of the description, as the modal opens, a horizon
+    // there stays after the steps, where new horizons go too.
+    if (from === to && description.slice(to).trim() === '') {
+        const text = description.slice(0, from).trimEnd();
+        const title = withoutTrailingHorizon(text);
+        if (title !== text) {
+            from = title.length;
+            to = from;
+        }
+    }
+
     const before = description.slice(0, from);
     const after = description.slice(to);
 
