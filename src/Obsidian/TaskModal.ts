@@ -6,6 +6,7 @@ import EditTask from 'ui/EditTask.svelte';
 import type { Task } from 'Task/Task';
 import { StatusRegistry } from 'Statuses/StatusRegistry';
 import { Status } from 'Statuses/Status';
+import { addActionsSection } from 'ui/TaskModalActions';
 import { OptionsModal } from 'Obsidian/OptionsModal';
 import { type MarkdownEditorProps, createEmbeddableMarkdownEditor } from 'ui/EmbeddableMarkdownEditor';
 
@@ -79,6 +80,9 @@ export class TaskModal extends Modal {
                     createEmbeddableMarkdownEditor(this.app, container, options),
             },
         });
+
+        // t7: the Actions section
+        addActionsSection(contentEl);
     }
 
     /**
