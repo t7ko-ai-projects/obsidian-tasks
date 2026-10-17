@@ -27,7 +27,7 @@ There is no setting. Tasks without the marker behave exactly as upstream.
 ## Requirements
 
 1. A description has steps when it contains `🪜` (optionally followed by U+FE0F). The steps are the text after the first marker, up to the end of the description, split at `//` with whitespace before it and whitespace or the end of the description after it. So `https://example.com` and `a//b` don't split.
-2. A step's text is its segment without surrounding whitespace and without trailing tags. A segment that is empty or holds only tags is not a step. A step is done when its text starts and ends with `~~`.
+2. A step's text is its segment without surrounding whitespace and without trailing tags, nor a [horizon](horizon.md) at its end. A segment that is empty or holds only tags (and a horizon) is not a step. A step is done when its text starts and ends with `~~`.
 3. Toggling a task with steps (`Task.toggle()`, which all the toggle actions above use):
     - into a status of type DONE from one that is not, with two or more open steps: strikes the first open step through and keeps the status, dates and everything else. No done date, no new occurrence, no On Completion action.
     - into DONE with exactly one open step: strikes it through, then completes the task as upstream (done date, new occurrence, On Completion).
@@ -42,6 +42,7 @@ There is no setting. Tasks without the marker behave exactly as upstream.
 9. The editor auto-suggest offers `🪜 steps` (inserting the marker and a space) among the task property suggestions, in the emoji task format only, when the line has no marker yet. Besides the words Tasks matches against `🪜 steps`, it is offered for a word that is the start of `ladder`, at least `lad` and at least as long as the setting **Minimum match length for auto-suggest**; the word is the one Tasks matches (the letters around the cursor, at least one before it), and picking the suggestion replaces it, as for `ste`.
 10. The edit modal has a section labelled Actions, followed by a line, just before its first dates section: under the line after Priority, or right under the description when Priority is hidden. With a field order changed in the modal's options (upstream 8.7.0), it is still just before the dates. It stays there when the modal's options show Priority while the modal is open. The label belongs to no button, so clicking it does nothing. The section's button `Insert 🪜`:
     - replaces the description field's selection (or inserts at its cursor) with the marker, with a space before it unless it is at the start or after whitespace, and a space after it. If text follows without whitespace, one more space keeps it apart;
+    - with no selection and only whitespace after the cursor, inserts before a valid [horizon](horizon.md) that ends the description, so the steps typed there come before it;
     - leaves the focus in the description field and the cursor just after the marker and its space;
     - is one step in the field's undo history (Ctrl+Z);
     - is disabled, with a tooltip saying the description already has the marker, whenever the description contains it, as typed or inserted;
