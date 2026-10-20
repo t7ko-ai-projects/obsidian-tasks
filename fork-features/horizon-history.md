@@ -139,7 +139,7 @@ Tasks that existed before all open tasks were tracked count their age from that 
 
 ### Menu
 
-The horizon menu of a tracked task with a planned date ends with:
+The horizon menu of a tracked task with a planned date ends with these lines, followed only by the items of [nails](nails.md):
 
 ```text
   ---
