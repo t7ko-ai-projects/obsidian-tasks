@@ -17,6 +17,7 @@ import { TaskRegularExpressions } from 'Task/TaskRegularExpressions';
 import { searchForCandidateTasksForDependency } from 'ui/DependencyHelpers';
 import { escapeRegExp } from 'lib/RegExpTools';
 import { StatusType } from 'Statuses/StatusConfiguration';
+import { dependsOnForBlocked } from 'Suggestor/BlockedSuggestion';
 import { horizonSuggestions } from 'Suggestor/HorizonSuggestion';
 import { addMultiStepSuggestion } from 'Suggestor/MultiStepSuggestion';
 import { nailSuggestions } from 'Suggestor/NailSuggestion';
@@ -167,6 +168,8 @@ function addTaskPropertySuggestions(
     addMultiStepSuggestion(genericSuggestions, parameters); // t7: multi-step tasks
 
     const matchingSuggestions = filterGeneralSuggestionsForWordAtCursor(genericSuggestions, parameters);
+    // t7: 'block' finds depends on
+    matchingSuggestions.push(...dependsOnForBlocked(genericSuggestions, symbols.dependsOnSymbol, parameters));
 
     // That's where we're adding all the suggestions in case there's nothing specific to match
     // (and we're allowed by the settings to bring back a zero-sized match)
