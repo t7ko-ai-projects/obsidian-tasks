@@ -1,6 +1,7 @@
 import type { StatusRegistry } from 'Statuses/StatusRegistry';
 import type { Task } from 'Task/Task';
 import { allStatusInstructions } from 'ui/EditInstructions/StatusInstructions';
+import { completePermanentlyInstructionsAfterSeparator } from 'ui/EditInstructions/CompletePermanentlyInstruction';
 import { TaskEditingMenu, type TaskSaver, defaultTaskSaver } from 'ui/Menus/TaskEditingMenu';
 
 /**
@@ -24,5 +25,7 @@ export class StatusMenu extends TaskEditingMenu {
 
         const instructions = allStatusInstructions(statusRegistry);
         this.addItemsForInstructions(instructions, task);
+        // t7: complete permanently (fork-features/complete-permanently.md)
+        this.addItemsForInstructions(completePermanentlyInstructionsAfterSeparator(task), task);
     }
 }
