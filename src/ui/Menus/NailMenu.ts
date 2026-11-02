@@ -2,6 +2,7 @@ import type { Task } from '../../Task/Task';
 import { nailInstructions, nailInstructionsAfterSeparator } from '../EditInstructions/NailInstructions';
 import { splitTaskInstructionsAfterSeparator } from '../EditInstructions/SplitTaskInstruction';
 import { completePermanentlyInstructionsAfterSeparator } from '../EditInstructions/CompletePermanentlyInstruction';
+import { completeAllStepsInstructionsAfterSeparator } from 'ui/EditInstructions/CompleteAllStepsInstruction';
 import { PriorityMenu } from './PriorityMenu';
 import { TaskEditingMenu, type TaskSaver, defaultTaskSaver } from './TaskEditingMenu';
 
@@ -10,7 +11,9 @@ import { TaskEditingMenu, type TaskSaver, defaultTaskSaver } from './TaskEditing
  *
  * It is the menu of a right-click on a rendered task's text, so it also ends with `Split task` when the task can be
  * split (t7 fork feature: split tasks, spec: `fork-features/split-tasks.md`), and with `Complete permanently` when
- * it recurs (t7 fork feature: complete permanently, spec: `fork-features/complete-permanently.md`).
+ * it recurs (t7 fork feature: complete permanently, spec: `fork-features/complete-permanently.md`). It ends with
+ * `Complete all steps` for an open task with two or more open steps (t7 fork feature: multi-step tasks, spec:
+ * `fork-features/multi-step-tasks.md`).
  */
 export class NailMenu extends TaskEditingMenu {
     /**
@@ -24,6 +27,7 @@ export class NailMenu extends TaskEditingMenu {
         this.addItemsForInstructions(nailInstructions(task), task);
         this.addItemsForInstructions(splitTaskInstructionsAfterSeparator(task), task);
         this.addItemsForInstructions(completePermanentlyInstructionsAfterSeparator(task), task);
+        this.addItemsForInstructions(completeAllStepsInstructionsAfterSeparator(task), task);
     }
 }
 
