@@ -23,6 +23,7 @@ import { createStatusRegistryReport } from 'Statuses/StatusRegistryReport';
 import { i18n } from 'i18n/i18n';
 import type { TasksEvents } from 'Obsidian/TasksEvents';
 import { horizonHistorySettingsGroup } from 'HorizonHistory/HorizonHistorySettingsGroup';
+import { loadTimeNoticeSettingsGroup } from 'Config/LoadTimeNoticeSetting';
 import { recurrenceDeleteOnCompletionSettingItem } from 'Config/RecurrenceDeleteOnCompletionSetting';
 import * as Themes from 'Config/Themes';
 import {
@@ -236,6 +237,7 @@ export class SettingsTab extends PluginSettingTab {
             this.recurringTasksGroup(),
             this.taskEntryGroup(),
             horizonHistorySettingsGroup(this.plugin, this.events, () => this.refreshDomState()), // t7: horizon history
+            loadTimeNoticeSettingsGroup(), // t7: load time notice
         ];
     }
 
