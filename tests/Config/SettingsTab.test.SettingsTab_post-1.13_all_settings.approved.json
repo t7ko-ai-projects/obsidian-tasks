@@ -400,5 +400,16 @@
       }
     ],
     "type": "group"
+  },
+  {
+    "heading": "Diagnostics",
+    "items": [
+      {
+        "name": "Load time",
+        "desc": "How long Tasks took to be ready at the last start of Obsidian. For finding out why dashboards load slowly.",
+        "render": "[Function]"
+      }
+    ],
+    "type": "group"
   }
 ]
