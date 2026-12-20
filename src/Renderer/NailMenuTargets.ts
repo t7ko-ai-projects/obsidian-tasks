@@ -2,6 +2,7 @@ import { nailCount } from '../Task/Nails';
 import type { Task } from '../Task/Task';
 import { NailMenu } from '../ui/Menus/NailMenu';
 import { type TaskSaver, defaultTaskSaver, showMenu } from '../ui/Menus/TaskEditingMenu';
+import { idsAtMouse } from './TaskIdTargets';
 
 /**
  * t7 fork feature: right-click a rendered task to add or remove a nail with a {@link NailMenu}.
@@ -32,7 +33,7 @@ export function addNailMenuTargets(li: HTMLElement, task: Task, taskSaver: TaskS
 
     li.addEventListener('contextmenu', (ev: MouseEvent) => {
         if (isForNailMenu(ev, li)) {
-            showMenu(ev, new NailMenu(task, taskSaver));
+            showMenu(ev, new NailMenu(task, taskSaver, idsAtMouse(ev, task)));
         }
     });
 }
