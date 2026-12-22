@@ -24,6 +24,7 @@ import { ObsidianLocalStorageProvider } from 'Config/ObsidianLocalStorageProvide
 import { EnableJsInTasksQueries } from 'Config/EnableJsInTasksQueries';
 import { startHorizonHistory } from 'HorizonHistory/startHorizonHistory';
 import { registerJumpToTask } from 'Obsidian/JumpToTask';
+import { registerEditTaskFromMenu } from 'Obsidian/EditTaskFromMenu';
 import { registerTaskIdActions } from 'Obsidian/TaskIdActions';
 import { markStartup, startLoadTimeNotice } from 'Obsidian/LoadTimeNotice';
 import { registerDelayTaskCommand } from 'Commands/DelayTaskCommand';
@@ -90,6 +91,8 @@ export default class TasksPlugin extends Plugin {
 
         // t7: jump to task
         registerJumpToTask(this.app);
+        // t7: edit a task from its context menu
+        registerEditTaskFromMenu(this);
         // t7: rename task IDs, jump to tasks by ID
         registerTaskIdActions(this);
         // t7: load time notice

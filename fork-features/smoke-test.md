@@ -22,6 +22,7 @@ A quick manual check after rebasing the fork onto a new upstream release, once t
 18. **Load time** ([spec](load-time-notice.md)). Restart Obsidian, then open the Tasks settings: under Diagnostics, **Load time** reads `Tasks ready ... s after loading (... s after the app page started), ... tasks.` and no popup appeared.
 19. **Jump to** ([spec](jump-to-task.md)). In a note with `- [ ] smoke jump` and below it a `tasks` block with `description includes smoke jump`, right-click the task's text in the results (in Reading mode too): the menu starts with `Jump to`; choose it: the note opens with the cursor on the smoke line. Delete the line and the block.
 20. **Task IDs** ([spec](task-ids.md)). In a note, type `- [ ] smoke one 🆔 smokea` and, below it, `- [ ] smoke two ⛔ smokea`; wait a few seconds. Right-click `smokea` on the second line and choose `Jump to task by ID`: the cursor goes to the first line. Right-click `smokea` there, choose `Rename ID`, type `x` and press Enter: both lines now have `xsmokea`. Delete the lines.
+21. **Edit from the menu** ([spec](edit-from-menu.md)). In a note with `- [ ] smoke edit` and below it a `tasks` block with `description includes smoke edit`, right-click the task's text in the results: `Edit` comes right after `Jump to`; choose it: the edit dialog opens; add a priority and click Apply: the line in the note has it. Switch to Reading mode and do the same from there. Delete the line and the block.
 
 If a step fails, go back to the last good build before investigating.
 

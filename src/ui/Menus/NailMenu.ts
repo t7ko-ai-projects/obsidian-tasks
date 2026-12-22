@@ -4,12 +4,15 @@ import { splitTaskInstructionsAfterSeparator } from '../EditInstructions/SplitTa
 import { completePermanentlyInstructionsAfterSeparator } from '../EditInstructions/CompletePermanentlyInstruction';
 import { completeAllStepsInstructionsAfterSeparator } from '../EditInstructions/CompleteAllStepsInstruction';
 import { jumpToTask, jumpToTaskAvailable } from '../../Obsidian/JumpToTask';
+import { editTaskFromMenu, editTaskFromMenuAvailable } from '../../Obsidian/EditTaskFromMenu';
 import { addTaskIdItems } from '../../Obsidian/TaskIdActions';
 import { PriorityMenu } from './PriorityMenu';
 import { TaskEditingMenu, type TaskSaver, defaultTaskSaver } from './TaskEditingMenu';
 
 // Lucide's left-to-right arrow, which Obsidian has.
 const JUMP_TO_ICON = 'arrow-right';
+// Lucide's pencil, as on the edit button of query results.
+const EDIT_ICON = 'pencil';
 
 /**
  * t7 fork feature: a Menu for adding or removing a Task's nails. Spec: `fork-features/nails.md`.
@@ -20,7 +23,8 @@ const JUMP_TO_ICON = 'arrow-right';
  * `Jump to`, which opens the task's note at its line (t7 fork feature: jump to task, spec:
  * `fork-features/jump-to-task.md`). It ends with `Complete all steps` for an open task with two or more open steps
  * (t7 fork feature: multi-step tasks, spec: `fork-features/multi-step-tasks.md`). On an ID, `Jump to task by ID` and
- * `Rename ID` come after `Jump to` (t7 fork feature: task IDs, spec: `fork-features/task-ids.md`).
+ * `Rename ID` come after `Jump to` (t7 fork feature: task IDs, spec: `fork-features/task-ids.md`). `Edit`, right after
+ * `Jump to`, opens the edit dialog (t7 fork feature: edit from the menu, spec: `fork-features/edit-from-menu.md`).
  */
 export class NailMenu extends TaskEditingMenu {
     /**
@@ -39,6 +43,16 @@ export class NailMenu extends TaskEditingMenu {
                     .setIcon(JUMP_TO_ICON)
                     .onClick(() => jumpToTask(task)),
             );
+        }
+        if (editTaskFromMenuAvailable()) {
+            this.addItem((item) =>
+                item
+                    .setTitle('Edit')
+                    .setIcon(EDIT_ICON)
+                    .onClick(() => editTaskFromMenu(task)),
+            );
+        }
+        if (jumpToTaskAvailable() || editTaskFromMenuAvailable()) {
             this.addSeparator();
         }
         if (addTaskIdItems(this, ids, task.path)) {
