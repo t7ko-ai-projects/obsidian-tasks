@@ -19,6 +19,7 @@ import type { Priority } from 'Task/Priority';
 import { TaskRegularExpressions } from 'Task/TaskRegularExpressions';
 import { OnCompletion, handleOnCompletion } from 'Task/OnCompletion';
 import { resetSteps, toggleStep } from 'Task/MultiStepTask';
+import { keepsIdOnRecurrence } from 'Task/KeepIdOnRecurrence';
 
 /**
  * Storage for the task line, broken down in to sections.
@@ -432,6 +433,11 @@ export class Task extends ListItem {
         }
 
         const nextTask = this.createNextOccurrence(newStatus, nextOccurrence);
+        // t7: with a keep-ID tag the ID moves to the next occurrence (fork-features/keep-id-on-recurrence.md)
+        if (keepsIdOnRecurrence(this)) {
+            // Write next occurrence before previous occurrence.
+            return [nextTask, new Task({ ...toggledTask, id: '' })];
+        }
         // Write next occurrence before previous occurrence.
         return [nextTask, toggledTask];
     }
@@ -490,8 +496,9 @@ export class Task extends ListItem {
             blockLink: '',
 
             // New occurrences also cannot have the same dependency fields. See #2654.
-            id: '',
-            dependsOn: [],
+            // t7: unless a keep-ID tag keeps them (fork-features/keep-id-on-recurrence.md)
+            id: keepsIdOnRecurrence(this) ? this.id : '',
+            dependsOn: keepsIdOnRecurrence(this) ? this.dependsOn : [],
 
             // add new createdDate on recurring tasks
             createdDate,
