@@ -169,10 +169,20 @@ export class EditableTask {
 
         const parsedOnCompletion: OnCompletion = this.onCompletion;
 
-        const blockedByWithIds = [];
+        // t7: collect the changes to other tasks, and write each of those tasks once, below. A task can change twice,
+        // when a dependency is reversed: it gets an ID and loses its dependency on this task. A second write would
+        // look for the line as it was before the first one, and fail.
+        const otherTasks = new Map<Task, Task>();
+        const latest = (otherTask: Task) => otherTasks.get(otherTask) ?? otherTask;
+
+        const blockedByWithIds: Task[] = [];
 
         for (const depTask of this.blockedBy) {
-            const newDep = await serialiseTaskId(depTask, allTasks);
+            const newDep = ensureTaskHasId(
+                depTask,
+                allTasks.filter((task) => task.id !== '').map((task) => task.id),
+            );
+            otherTasks.set(depTask, newDep);
             blockedByWithIds.push(newDep);
         }
 
@@ -210,13 +220,17 @@ export class EditableTask {
         });
 
         for (const blocking of removedBlocking) {
-            const newParent = removeDependency(blocking, updatedTask);
-            await replaceTaskWithTasks({ originalTask: blocking, newTasks: newParent });
+            otherTasks.set(blocking, removeDependency(latest(blocking), updatedTask));
         }
 
         for (const blocking of addedBlocking) {
-            const newParent = addDependencyToParent(blocking, updatedTask);
-            await replaceTaskWithTasks({ originalTask: blocking, newTasks: newParent });
+            otherTasks.set(blocking, addDependencyToParent(latest(blocking), updatedTask));
+        }
+
+        for (const [originalTask, newTask] of otherTasks) {
+            if (newTask !== originalTask) {
+                await replaceTaskWithTasks({ originalTask, newTasks: newTask });
+            }
         }
 
         // Then apply the new status to the updated task, in case a new recurrence
@@ -277,19 +291,4 @@ export class EditableTask {
 
         return { parsedRecurrence: '<i>due, scheduled or start date required</i>', isRecurrenceValid: false };
     }
-}
-
-async function serialiseTaskId(task: Task, allTasks: Task[]) {
-    if (task.id !== '') return task;
-
-    const tasksWithId = allTasks.filter((task) => task.id !== '');
-
-    const updatedTask = ensureTaskHasId(
-        task,
-        tasksWithId.map((task) => task.id),
-    );
-
-    await replaceTaskWithTasks({ originalTask: task, newTasks: updatedTask });
-
-    return updatedTask;
 }
