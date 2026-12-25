@@ -174,6 +174,10 @@ export class ListItem {
             if (this[el]?.toString() !== other[el]?.toString()) return false;
         }
 
+        // t7: saving an edit finds the line by its original text, so the cache must not keep the old text when only
+        // the line's layout changed, such as its spaces or the order of its fields.
+        if (this.originalMarkdown !== other.originalMarkdown) return false;
+
         if (!this.taskLocation.identicalTo(other.taskLocation)) return false;
 
         return ListItem.listsAreIdentical(this.children, other.children);
