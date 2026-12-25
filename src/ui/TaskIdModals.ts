@@ -150,16 +150,16 @@ export class RenameIdModal extends Modal {
     }
 }
 
-/** Lets the user choose one of several tasks with the same ID. */
+/** Lets the user choose one of several tasks. */
 export class ChooseTaskModal extends SuggestModal<Task> {
     constructor(
         app: App,
-        id: string,
+        placeholder: string,
         private readonly tasks: Task[],
         private readonly onChoose: (task: Task) => void,
     ) {
         super(app);
-        this.setPlaceholder(`${tasks.length} tasks have the ID ${id}: choose one`);
+        this.setPlaceholder(placeholder);
     }
 
     public getSuggestions(query: string): Task[] {

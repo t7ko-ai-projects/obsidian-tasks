@@ -24,7 +24,7 @@ After a rebase, run the [smoke test](smoke-test.md): one quick manual step per f
 | [Delay a task without dates](delay-undated-tasks.md) | The delay button, and a `Delay task` editor menu item and command, work on a task with no dates by adding a start date of tomorrow |
 | [Load time](load-time-notice.md) | A line in the Tasks settings (Diagnostics) with how long Tasks took to be ready at the last start of Obsidian, for finding out why query blocks load slowly on a phone |
 | [Jump to](jump-to-task.md) | `Jump to` at the top of a rendered task's context menu opens its note at the task's line |
-| [Task IDs](task-ids.md) | A right-click on a task's 🆔, or on an ID it depends on, offers `Jump to task by ID` and `Rename ID`, which also updates the tasks that depend on it |
+| [Task IDs](task-ids.md) | A right-click on a task's 🆔, or on an ID it depends on, offers `Jump to task by ID`, `Show dependent tasks` (a list to jump from) and `Rename ID`, which also updates the tasks that depend on it |
 | [Edit from the menu](edit-from-menu.md) | `Edit` in a rendered task's context menu, after `Jump to`, opens the standard edit dialog |
 | [Keep the ID of recurring milestones](keep-id-on-recurrence.md) | A recurring task tagged `#MILESTONE`, `#USE-DELAY` or `#MILESTONE--USE-DELAY` passes its 🆔 on to the next occurrence |
 | [Reliable saving of task edits](reliable-task-saving.md) | Reversing a dependency in the edit dialog saves both tasks, and a change in a task line's layout no longer makes later edits fail with `Could not find the correct task line to update` |

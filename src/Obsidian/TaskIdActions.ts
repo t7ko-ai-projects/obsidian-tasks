@@ -8,13 +8,14 @@ import { State } from './Cache';
 /**
  * t7 fork feature: rename task IDs and jump to tasks by ID. Spec: `fork-features/task-ids.md`.
  *
- * `Jump to task by ID` and `Rename ID` are in the context menu of a task's ID, and of the IDs it depends on, in
+ * `Jump to task by ID`, `Show dependent tasks` and `Rename ID` are in the context menu of a task's ID, and of the IDs it depends on, in
  * query results, Reading mode and the editor. Register the plugin once from its `onload()`.
  */
 
 type TasksPluginApi = Pick<Plugin, 'app' | 'registerEvent'> & { getTasks: () => Task[]; getState: () => State };
 
 const JUMP_ICON = 'locate';
+const DEPENDENT_ICON = 'list-tree';
 const RENAME_ICON = 'pencil';
 
 let plugin: TasksPluginApi | undefined;
@@ -46,6 +47,12 @@ export function addTaskIdItems(menu: Menu, ids: string[], path: string): boolean
                 .setTitle(`Jump to task by ID${suffix}`)
                 .setIcon(JUMP_ICON)
                 .onClick(() => jumpToTaskById(id)),
+        );
+        menu.addItem((item) =>
+            item
+                .setTitle(`Show dependent tasks${suffix}`)
+                .setIcon(DEPENDENT_ICON)
+                .onClick(() => showDependentTasks(id)),
         );
         menu.addItem((item) =>
             item
@@ -93,8 +100,28 @@ export function jumpToTaskById(id: string): void {
     } else if (tasks.length === 1) {
         void openTaskAtSourceLocation(tasks[0], app);
     } else {
-        new ChooseTaskModal(app, id, tasks, (task) => void openTaskAtSourceLocation(task, app)).open();
+        letUserJumpToOneOf(app, tasks, `${tasks.length} tasks have the ID ${id}: choose one`);
     }
+}
+
+/** List the tasks that depend on {@link id}, those not done first, and jump to the one the user chooses. */
+export function showDependentTasks(id: string): void {
+    const found = appAndTasks();
+    if (found === null) {
+        return;
+    }
+    const tasks = found.tasks.filter((task) => task.dependsOn.includes(id));
+    if (tasks.length === 0) {
+        new Notice(`Tasks: no task depends on the ID ${id}.`);
+        return;
+    }
+    const doneLast = [...tasks.filter((task) => !task.isDone), ...tasks.filter((task) => task.isDone)];
+    const count = tasks.length === 1 ? '1 task depends' : `${tasks.length} tasks depend`;
+    letUserJumpToOneOf(found.app, doneLast, `${count} on the ID ${id}: choose one to jump to it`);
+}
+
+function letUserJumpToOneOf(app: App, tasks: Task[], placeholder: string): void {
+    new ChooseTaskModal(app, placeholder, tasks, (task) => void openTaskAtSourceLocation(task, app)).open();
 }
 
 /**

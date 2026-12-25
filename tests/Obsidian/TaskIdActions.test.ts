@@ -9,6 +9,7 @@ import {
     jumpToTaskById,
     registerTaskIdActions,
     renameId,
+    showDependentTasks,
     startRenamingId,
 } from '../../src/Obsidian/TaskIdActions';
 import { idsAtMouse } from '../../src/Renderer/TaskIdTargets';
@@ -245,13 +246,58 @@ describe('jump to task by ID', () => {
     });
 });
 
+describe('show dependent tasks', () => {
+    it('should list the tasks that depend on the ID, done ones last, and jump to the chosen one', () => {
+        register({
+            'a.md': '- [ ] first 🆔 abc\n- [x] finished ⛔ abc\n- [ ] second ⛔ abc',
+            'b.md': '- [ ] third ⛔ xyz,abc\n- [ ] other ⛔ abcd\n- [ ] other case ⛔ ABC',
+        });
+        showDependentTasks('abc');
+
+        expect(openTaskAtSourceLocation).not.toHaveBeenCalled();
+        const modal = opened[0] as ChooseTaskModal;
+        const listed = modal.getSuggestions('');
+        expect(listed.map((task) => task.description)).toEqual(['second', 'third', 'finished']);
+
+        modal.onChooseSuggestion(listed[1], new MouseEvent('click'));
+        expect(openTaskAtSourceLocation.mock.calls[0][0]).toBe(listed[1]);
+    });
+
+    it('should show the list for a single task too', () => {
+        register(vault);
+        showDependentTasks('xyz');
+        expect(openTaskAtSourceLocation).not.toHaveBeenCalled();
+        expect(opened[0].getSuggestions('')).toHaveLength(1);
+    });
+
+    it('should list tasks that depend on an ID that no task has', () => {
+        register({ 'a.md': '- [ ] a ⛔ gone' });
+        showDependentTasks('gone');
+        expect(opened[0].getSuggestions('')).toHaveLength(1);
+    });
+
+    it('should say when no task depends on the ID', () => {
+        register({ 'a.md': '- [ ] a 🆔 abc' });
+        showDependentTasks('abc');
+        expect(opened).toEqual([]);
+        expect(noticeMessages).toEqual(['Tasks: no task depends on the ID abc.']);
+    });
+
+    it('should wait until the vault has been read', () => {
+        register(vault, State.Initializing);
+        showDependentTasks('abc');
+        expect(opened).toEqual([]);
+        expect(noticeMessages).toHaveLength(1);
+    });
+});
+
 describe('menus', () => {
     it('should add the items to the menu of a rendered task only on an ID', () => {
         register(vault);
         const task = fromLine({ line: '- [ ] a 🆔 abc', path: 'a.md' });
         expect(menuToString(new NailMenu(task))).toEqual('\n  Add nail');
         expect(menuToString(new NailMenu(task, undefined, ['abc']))).toEqual(
-            '\n  Jump to task by ID\n  Rename ID\n  ---\n  Add nail',
+            '\n  Jump to task by ID\n  Show dependent tasks\n  Rename ID\n  ---\n  Add nail',
         );
     });
 
@@ -259,7 +305,8 @@ describe('menus', () => {
         register(vault);
         const task = fromLine({ line: '- [ ] a ⛔ b,c', path: 'a.md' });
         expect(menuToString(new NailMenu(task, undefined, ['b', 'c']))).toContain(
-            'Jump to task by ID: b\n  Rename ID: b\n  Jump to task by ID: c\n  Rename ID: c',
+            'Jump to task by ID: b\n  Show dependent tasks: b\n  Rename ID: b\n' +
+                '  Jump to task by ID: c\n  Show dependent tasks: c\n  Rename ID: c',
         );
     });
 
@@ -271,7 +318,7 @@ describe('menus', () => {
 
         const menu = new MockMenu();
         editorMenuHandler(menu as unknown as Menu, editorAt(line.length - 1), { file: { path: 'b.md' } });
-        expect(menuToString(menu)).toEqual('\n  Jump to task by ID\n  Rename ID');
+        expect(menuToString(menu)).toEqual('\n  Jump to task by ID\n  Show dependent tasks\n  Rename ID');
 
         const elsewhere = new MockMenu();
         addTaskIdItemsInEditor(elsewhere as unknown as Menu, editorAt(8), 'b.md');
