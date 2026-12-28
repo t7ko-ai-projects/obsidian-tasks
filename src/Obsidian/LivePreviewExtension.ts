@@ -8,6 +8,8 @@ import { type SettingsSaver, showDismissibleNotice } from 'Config/DismissibleNot
 import { i18n } from 'i18n/i18n';
 import { ToggleTaskDoneCommandName } from 'Commands';
 import { getSettings } from 'Config/Settings';
+import { editorTaskSaver } from 'Obsidian/EditorDateMenuExtension';
+import { asksBeforeCompleting, showCompleteOrDelayMenu } from 'ui/Menus/CompleteOrDelayMenu';
 
 // CodeMirror constructs view plugins with only the EditorView, so capture the Tasks plugin here
 // to enable us to ask the plugin to save settings.
@@ -106,6 +108,13 @@ class LivePreviewExtension implements PluginValue {
 
         // We need to prevent default so that the checkbox is only handled by us and not obsidian.
         event.preventDefault();
+
+        // t7: ask before completing a milestone (fork-features/complete-or-delay.md)
+        if (asksBeforeCompleting(task)) {
+            const notice = 'Tasks: the task line has changed, so the task was not changed.';
+            showCompleteOrDelayMenu(target, task, editorTaskSaver(this.view, line.number, line.text, notice));
+            return true;
+        }
 
         // Clicked on a task's checkbox. Toggle the task and set it.
         const toggled = task.toggleWithRecurrenceInUsersOrder();

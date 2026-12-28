@@ -10,6 +10,7 @@ import { StatusRegistry } from 'Statuses/StatusRegistry';
 import type { ListItem } from 'Task/ListItem';
 import { Task } from 'Task/Task';
 import { TaskRegularExpressions } from 'Task/TaskRegularExpressions';
+import { asksBeforeCompleting, showCompleteOrDelayMenu } from 'ui/Menus/CompleteOrDelayMenu';
 import { DateMenu } from 'ui/Menus/DateMenu';
 import { promptForDate } from 'ui/Menus/DatePicker';
 import { StatusMenu } from 'ui/Menus/StatusMenu';
@@ -180,6 +181,12 @@ export class TaskLineRenderer {
                 // It is required to stop propagation so that obsidian won't write the file with the
                 // checkbox (un)checked. Obsidian would write after us and overwrite our change.
                 event.stopPropagation();
+
+                // t7: ask before completing a milestone (fork-features/complete-or-delay.md)
+                if (asksBeforeCompleting(task)) {
+                    showCompleteOrDelayMenu(checkbox, task);
+                    return;
+                }
 
                 // Should be re-rendered as enabled after update in file.
                 checkbox.disabled = true;

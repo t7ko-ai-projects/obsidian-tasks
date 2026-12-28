@@ -11,7 +11,12 @@ export const KEEP_ID_TAGS: readonly string[] = ['#MILESTONE', '#USE-DELAY', '#MI
 
 const keepIdTags = new Set(KEEP_ID_TAGS.map((tag) => tag.toLowerCase()));
 
+/** Whether the task has one of {@link KEEP_ID_TAGS}. Checking such a task also asks first (`CompleteOrDelayMenu`). */
+export function hasKeepIdTag(task: { tags: readonly string[] }): boolean {
+    return task.tags.some((tag) => keepIdTags.has(tag.toLowerCase()));
+}
+
 /** Whether a recurring task with these tags and this ID passes the ID on to its next occurrence. */
 export function keepsIdOnRecurrence(task: { id: string; tags: readonly string[] }): boolean {
-    return task.id !== '' && task.tags.some((tag) => keepIdTags.has(tag.toLowerCase()));
+    return task.id !== '' && hasKeepIdTag(task);
 }

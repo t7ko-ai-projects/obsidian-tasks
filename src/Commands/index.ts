@@ -5,6 +5,7 @@ import { QuickSearchTasksModal } from 'ui/QuickSearchTasksModal';
 import { createOrEdit } from 'Commands/CreateOrEdit';
 
 import { toggleDone } from 'Commands/ToggleDone';
+import { askBeforeToggling } from 'Commands/CompleteOrDelayCommand';
 import { ensureQueryFileDefaultsInFrontmatter } from 'Commands/AddQueryFileDefaultsProperties';
 import { createSetStatusCommands } from 'Commands/ChangeStatusCommands';
 import { createSetPriorityCommands } from 'Commands/ChangePriorityCommands';
@@ -43,7 +44,7 @@ export class Commands {
             id: 'toggle-done',
             name: ToggleTaskDoneCommandName,
             icon: 'check-in-circle',
-            editorCheckCallback: toggleDone,
+            editorCheckCallback: askBeforeToggling(toggleDone), // t7: fork-features/complete-or-delay.md
         });
 
         plugin.addCommand({

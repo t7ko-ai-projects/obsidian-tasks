@@ -28,3 +28,4 @@ After a rebase, run the [smoke test](smoke-test.md): one quick manual step per f
 | [Edit from the menu](edit-from-menu.md) | `Edit` in a rendered task's context menu, after `Jump to`, opens the standard edit dialog |
 | [Keep the ID of recurring milestones](keep-id-on-recurrence.md) | A recurring task tagged `#MILESTONE`, `#USE-DELAY` or `#MILESTONE--USE-DELAY` passes its 🆔 on to the next occurrence |
 | [Reliable saving of task edits](reliable-task-saving.md) | Reversing a dependency in the edit dialog saves both tasks, and a change in a task line's layout no longer makes later edits fail with `Could not find the correct task line to update` |
+| [Complete or delay](complete-or-delay.md) | Checking a task tagged `#MILESTONE`, `#USE-DELAY` or `#MILESTONE--USE-DELAY` opens a menu to delay it or complete it |

@@ -8,6 +8,7 @@ A recurring task tagged `#MILESTONE`, `#USE-DELAY` or `#MILESTONE--USE-DELAY` ke
 - Without one of these tags, nothing changes: the new occurrence has no 🆔 or ⛔ and the completed copy keeps them (upstream).
 - A task that does not recur, or that is un-completed, keeps its 🆔 as before.
 - Only these exact tags count: `#MILESTONE/sub` or `#MILESTONES` do not.
+- Checking a task with one of the tags first [asks whether to complete or delay it](complete-or-delay.md).
 - There is no setting; the tags are fixed in the code (`KEEP_ID_TAGS`).
 - On a device with vanilla Tasks, completing such a task loses the 🆔 and ⛔ from the new occurrence, as before this feature.
 
