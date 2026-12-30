@@ -95,6 +95,52 @@ describe('CompleteOrDelayMenu', () => {
         expect(text.endsWith('  ---\n  Complete')).toEqual(true);
     });
 
+    // Today is Monday 2026-12-28.
+    it.each([
+        ['🔁 every week 🛫 2026-12-28', 'Start at next recurrence, on Mon 4th Jan', '🔁 every week 🛫 2027-01-04'],
+        [
+            '🔁 every week on Friday 📅 2026-12-28',
+            'Due at next recurrence, on Fri 1st Jan',
+            '🔁 every week on Friday 📅 2027-01-01',
+        ],
+        // counts from today
+        [
+            '🔁 every week when done 🛫 2026-12-20',
+            'Start at next recurrence, on Mon 4th Jan',
+            '🔁 every week when done 🛫 2027-01-04',
+        ],
+        // overdue: skips the occurrences that are not after today
+        ['🔁 every week 📅 2026-12-07', 'Due at next recurrence, on Mon 4th Jan', '🔁 every week 📅 2027-01-04'],
+        // a future date still moves on
+        ['🔁 every week 📅 2027-01-05', 'Due at next recurrence, on Tue 12th Jan', '🔁 every week 📅 2027-01-12'],
+        // the dates keep their distance
+        [
+            '🔁 every week 🛫 2026-12-26 📅 2026-12-28',
+            'Due at next recurrence, on Mon 4th Jan',
+            '🔁 every week 🛫 2027-01-02 📅 2027-01-04',
+        ],
+        // no dates: a start date is added
+        ['🔁 every week', 'Start at next recurrence, on Mon 4th Jan', '🔁 every week 🛫 2027-01-04'],
+    ])('first offers the next recurrence for "%s"', async (fields, title, expected) => {
+        const menu = menuFor(`- [ ] Ship it #MILESTONE 🆔 abc ⛔ xyz ${fields}`);
+        const { items } = menu as unknown as { items: MenuItem[] };
+        expect(items[0].title).toEqual(title);
+
+        await choose(menu, title);
+        expect(savedLines()).toEqual([`- [ ] Ship it #MILESTONE 🆔 abc ⛔ xyz ${expected}`]);
+    });
+
+    it('names a date that is left when the scheduled date is removed on recurrence', async () => {
+        updateSettings({ removeScheduledDateOnRecurrence: true });
+        const menu = menuFor('- [ ] Ship it #MILESTONE 🔁 every week 🛫 2026-12-28 ⏳ 2026-12-29');
+        await choose(menu, 'Start at next recurrence, on Mon 4th Jan');
+        expect(savedLines()).toEqual(['- [ ] Ship it #MILESTONE 🔁 every week 🛫 2027-01-04']);
+    });
+
+    it('does not offer the next recurrence for a task that does not recur', () => {
+        expect(menuToString(menuFor(plain))).not.toContain('recurrence');
+    });
+
     it('delays a task, leaving it open', async () => {
         await choose(menuFor(plain), 'Due in 2 days');
         expect(savedLines()).toEqual(['- [ ] Ship it #MILESTONE--USE-DELAY 📅 2026-12-30']);

@@ -1,4 +1,6 @@
-import { shouldShowPostponeButton } from 'DateTime/Postponer';
+import { Notice } from 'obsidian';
+import { delayByRecurrence, delayByRecurrenceTitle } from 'DateTime/DelayByRecurrence';
+import { postponementSuccessMessage, shouldShowPostponeButton } from 'DateTime/Postponer';
 import { hasKeepIdTag } from 'Task/KeepIdOnRecurrence';
 import type { Task } from 'Task/Task';
 import { PostponeMenu } from 'ui/Menus/PostponeMenu';
@@ -20,11 +22,25 @@ export function asksBeforeCompleting(task: Task): boolean {
 }
 
 /**
- * The delay button's menu, and `Complete`, which does what a click on the checkbox does without this feature.
+ * For a recurring task, a delay to its next occurrence; then the delay button's menu, and `Complete`, which does what a click on the checkbox does without this feature.
  */
 export class CompleteOrDelayMenu extends TaskEditingMenu {
     constructor(task: Task, taskSaver: TaskSaver = defaultTaskSaver) {
         super(taskSaver);
+
+        const byRecurrence = delayByRecurrence(task);
+        if (byRecurrence !== null) {
+            this.addItem((item) =>
+                item
+                    .setTitle(delayByRecurrenceTitle(byRecurrence))
+                    .setIcon('repeat')
+                    .onClick(async () => {
+                        await taskSaver(task, byRecurrence.delayedTask);
+                        new Notice(postponementSuccessMessage(byRecurrence.date, byRecurrence.field), 2000);
+                    }),
+            );
+            this.addSeparator();
+        }
 
         PostponeMenu.addItems(this, undefined, task, taskSaver);
         this.addSeparator();
